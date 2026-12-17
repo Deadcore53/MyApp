@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNI WALLET — Interactive Mobile Prototype</title>
+  <style>
+    :root {
+      --maroon: #6e0d14;
+      --maroon-dark: #4f080d;
+      --maroon-light: #8e1b23;
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --amber: #d97706;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: #1e2024;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      background: var(--bg);
+      border-radius: 40px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.55), 0 0 0 10px #111;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      height: 36px;
+      background: var(--maroon-dark);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      flex-shrink: 0;
+    }
+
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+      background: var(--bg);
+    }
+
+    .screen.active { display: flex; }
+
+    /* Maroon Header Screens */
+    .maroon-bg {
+      background: linear-gradient(180deg, var(--maroon-dark) 0%, var(--maroon) 100%);
+      color: #fff;
+    }
+
+    .app-header {
+      background: var(--maroon);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .app-header h2 { font-size: 17px; font-weight: 600; }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.14);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover { background: rgba(255,255,255,0.24); }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary { background: var(--maroon); color: #fff; }
+    .btn-primary:hover { background: var(--maroon-light); }
+    .btn-white { background: #fff; color: var(--maroon); }
+    .btn-outline-white { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.7); }
+    .btn-outline { background: transparent; color: var(--maroon); border: 1.5px solid var(--maroon); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 8px; width: auto; }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: inherit; }
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Splash & Login */
+    .splash-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 70px 28px 50px;
+      text-align: center;
+    }
+
+    .logo-badge {
+      width: 88px;
+      height: 88px;
+      background: #fff;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: var(--maroon);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      margin-bottom: 18px;
+    }
+
+    /* Dashboard */
+    .hero-panel {
+      background: var(--maroon);
+      padding: 8px 18px 28px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+
+    .balance-card {
+      background: #fff;
+      color: var(--text);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .balance-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .balance-amount { font-size: 30px; font-weight: 800; color: var(--maroon); margin: 4px 0 12px; }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .service-item {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      cursor: pointer;
+      border: 1px solid #f0f0f0;
+      transition: transform 0.12s;
+    }
+
+    .service-item:active { transform: scale(0.96); }
+    .service-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #fce7e9;
+      color: var(--maroon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin: 0 auto 8px;
+    }
+    .service-item span { font-size: 12px; font-weight: 600; color: var(--text); display: block; }
+
+    /* Cards & Lists */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .content-pad { padding: 16px 18px; }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .tx-sub { font-size: 12px; color: var(--muted); }
+    .tx-amt { font-size: 14px; font-weight: 700; }
+    .pos { color: var(--green); }
+    .neg { color: var(--maroon); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      height: 64px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--maroon); }
+    .nav-btn .ico { font-size: 20px; }
+
+    /* OTP Keypad */
+    .otp-boxes { display: flex; justify-content: center; gap: 12px; margin: 20px 0; }
+    .otp-box {
+      width: 52px; height: 58px;
+      border-radius: 12px;
+      background: #fff;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 700; color: var(--maroon);
+    }
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px 24px;
+    }
+    .key-btn {
+      padding: 16px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; font-size: 20px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Digital ID Card */
+    .id-card {
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon-light));
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 24px rgba(110,13,20,0.28);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17,24,39,0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; z-index: 50;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: absolute; top: 0; left: -270px; width: 260px; height: 100%;
+      background: #fff; z-index: 60; transition: left 0.25s ease;
+      display: flex; flex-direction: column;
+    }
+    .drawer.open { left: 0; }
+    .drawer-head { background: var(--maroon); color: #fff; padding: 28px 18px 18px; }
+    .drawer-item {
+      padding: 14px 18px; border-bottom: 1px solid #f3f4f6;
+      font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer;
+    }
+    .drawer-item:hover { background: #f9fafb; }
+  </style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>UNI WALLET</span>
+    <span>5G 100%</span>
+  </div>
+
+  <!-- 1. Login / Splash Screen -->
+  <div id="screen-login" class="screen maroon-bg active">
+    <div class="splash-wrap">
+      <div></div>
+      <div style="display:flex; flex-direction:column; align-items:center;">
+        <div class="logo-badge">🎓</div>
+        <h1 style="font-size:28px; font-weight:800; letter-spacing:1px;">UNI WALLET</h1>
+        <p style="font-size:13px; opacity:0.85; margin-top:6px;">University Digital Wallet & Campus Services</p>
+      </div>
+      <div style="width:100%; display:flex; flex-direction:column; gap:12px;">
+        <button class="btn btn-white" onclick="go('screen-enter-id')">Login</button>
+        <button class="btn btn-outline-white" onclick="showToast('Sign up flow opened')">Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Enter ID Screen -->
+  <div id="screen-enter-id" class="screen maroon-bg">
+    <div class="app-header">
+      <button class="icon-btn" onclick="go('screen-login')">←</button>
+      <h2>Student Login</h2>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="content-pad" style="padding-top:36px;">
+      <div style="text-align:center; margin-bottom:28px;">
+        <div class="logo-badge" style="width:64px; height:64px; font-size:28px; margin:0 auto 12px;">💳</div>
+        <h3 style="font-size:20px;">Welcome Back</h3>
+        <p style="font-size:13px; opacity:0.8;">Sign in with your university ID</p>
+      </div>
+      <div class="form-group">
+        <label>Student ID</label>
+        <input id="input-id" class="form-control" value="A24-12345" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="input-pw" type="password" class="form-control" value="••••••••" />
+      </div>
+      <div style="text-align:right; margin-bottom:22px;">
+        <span style="font-size:12px; opacity:0.9; cursor:pointer;" onclick="showToast('Password reset link sent')">Forgot Password?</span>
+      </div>
+      <button class="btn btn-white" onclick="go('screen-otp')">Continue</button>
+    </div>
+  </div>
+
+  <!-- 3. OTP Verification -->
+  <div id="screen-otp" class="screen">
+    <div class="app-header">
+      <button class="icon-btn" onclick="go('screen-enter-id')">←</button>
+      <h2>OTP Verification</h2>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="content-pad" style="text-align:center; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <h3 style="margin-top:20px; font-size:19px;">Enter 4-Digit Code</h3>
+        <p style="font-size:13px; color:var(--muted); margin-top:6px;">Sent to +63 912 ••• 7899 (Demo: any 4 digits)</p>
+        <div class="otp-boxes" id="otp-boxes">
+          <div class="otp-box"></div>
+          <div class="otp-box"></div>
+          <div class="otp-box"></div>
+          <div class="otp-box"></div>
+        </div>
+      </div>
+      <div>
+        <div class="keypad">
+          <button class="key-btn" onclick="pressOtp('1')">1</button>
+          <button class="key-btn" onclick="pressOtp('2')">2</button>
+          <button class="key-btn" onclick="pressOtp('3')">3</button>
+          <button class="key-btn" onclick="pressOtp('4')">4</button>
+          <button class="key-btn" onclick="pressOtp('5')">5</button>
+          <button class="key-btn" onclick="pressOtp('6')">6</button>
+          <button class="key-btn" onclick="pressOtp('7')">7</button>
+          <button class="key-btn" onclick="pressOtp('8')">8</button>
+          <button class="key-btn" onclick="pressOtp('9')">9</button>
+          <button class="key-btn" onclick="clearOtp()">C</button>
+          <button class="key-btn" onclick="pressOtp('0')">0</button>
+          <button class="key-btn" onclick="backOtp()">⌫</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Dashboard / In App -->
+  <div id="screen-home" class="screen">
+    <div class="app-header">
+      <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
+      <h2>UNI WALLET</h2>
+      <button class="icon-btn" onclick="go('screen-profile')">👤</button>
+    </div>
+    <div class="hero-panel">
+      <div class="balance-card">
+        <div class="row-between">
+          <span class="balance-label">Available Balance</span>
+          <button class="btn-sm" style="background:none; border:none; color:var(--maroon); font-weight:600; cursor:pointer;" onclick="toggleBalance()">👁 Toggle</button>
+        </div>
+        <div id="balance-display" class="balance-amount">₱1,250.00</div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="go('screen-cashin')">+ Cash In</button>
+          <button class="btn btn-outline btn-sm" style="flex:1;" onclick="go('screen-qr')">Scan QR</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="service-grid">
+      <div class="service-item" onclick="showToast('Enrollment portal ready')"><div class="service-icon">📝</div><span>Enrollment</span></div>
+      <div class="service-item" onclick="showToast('Grades synced for Term 1')"><div class="service-icon">📊</div><span>Grades</span></div>
+      <div class="service-item" onclick="go('screen-canteen')"><div class="service-icon">🍽️</div><span>Canteen</span></div>
+      <div class="service-item" onclick="showToast('Campus calendar opened')"><div class="service-icon">📅</div><span>Calendar</span></div>
+      <div class="service-item" onclick="showToast('Library loans: 0 due')"><div class="service-icon">📚</div><span>Library</span></div>
+      <div class="service-item" onclick="go('screen-cashin')"><div class="service-icon">💰</div><span>Top Up</span></div>
+      <div class="service-item" onclick="go('screen-history')"><div class="service-icon">🧾</div><span>History</span></div>
+      <div class="service-item" onclick="go('screen-notifications')"><div class="service-icon">🔔</div><span>Alerts</span></div>
+      <div class="service-item" onclick="go('screen-idcard')"><div class="service-icon">🪪</div><span>Student ID</span></div>
+    </div>
+
+    <div class="content-pad" style="padding-top:0;">
+      <div class="row-between" style="margin-bottom:8px;">
+        <h3 style="font-size:15px;">Recent Transactions</h3>
+        <span style="font-size:12px; color:var(--maroon); font-weight:600; cursor:pointer;" onclick="go('screen-history')">See All</span>
+      </div>
+      <div class="card" id="home-tx-list"></div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="go('screen-home')"><span class="ico">🏠</span>Home</button>
+      <button class="nav-btn" onclick="go('screen-canteen')"><span class="ico">🍽️</span>Canteen</button>
+      <button class="nav-btn" onclick="go('screen-qr')"><span class="ico">📷</span>Scan</button>
+      <button class="nav-btn" onclick="go('screen-history')"><span class="ico">🧾</span>History</button>
+      <button class="nav-btn" onclick="go('screen-profile')"><span class="ico">👤</span>Profile</button>
+    </div>
+  </div>
+
+  <!-- 5. Cash In Screen -->
+  <div id="screen-cashin" class="screen">
+    <div class="app-header">
+      <button class="icon-btn" onclick="go('screen-home')">←</button>
+      <h2>Cash In / Top Up</h2>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="content-pad">
+      <div class="card">
+        <div class="form-group">
+          <label>Enter Amount (PHP)</label>
+          <input id="cashin-amount" type="number" class="form-control" placeholder="500" value="500" />
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button class="btn btn-outline btn-sm" onclick="setCashIn(100)">₱100</button>
+          <button class="btn btn-outline btn-sm" onclick="setCashIn(250)">₱250</button>
+          <button class="btn btn-outline btn-sm" onclick="setCashIn(500)">₱500</button>
+          <button class="btn btn-outline btn-sm" onclick="setCashIn(1000)">₱1,000</button>
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="cashin-method" class="form-control">
+            <option>Campus Cashier Counter</option>
+            <option>GCash / E-Wallet</option>
+            <option>Bank Transfer (InstaPay)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="processCashIn()">Confirm Cash In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Canteen Screen -->
+  <div id="screen-canteen" class="screen">
+    <div class="app-header">
+      <button class="icon-btn" onclick="go('screen-home')">←</button>
+      <h2>Campus Canteen</h2>
+      <div style="font-size:13px; font-weight:700;" id="cart-badge">Cart (0)</div>
+    </div>
+    <div class="content-pad" id="canteen-menu"></div>
+    <div style="padding:14px 18px; background:#fff; border-top:1px solid var(--border); margin-top:auto;">
+      <div class="row-between" style="margin-bottom:10px;">
+        <span style="font-weight:600; font-size:14px;">Total</span>
+        <span id="cart-total" style="font-weight:800; color:var(--maroon); font-size:17px;">₱0.00</span>
+      </div>
+      <button class="btn btn-primary" onclick="checkoutCanteen()">Pay with UNI WALLET</button>
+    </div>
+  </div>
+
+  <!-- 7. QR Scanner Screen -->
+  <div id="screen-qr" class="screen maroon-bg">
+    <div class="app-header">
+      <button class="icon-btn" onclick="go('screen-home')">←</button>
+      <h2>Scan to Pay</h2>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="content-pad" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+      <div style="width:220px; height:220px; border:3px dashed rgba(255,255,255,0.85); border-radius:20px; display:flex; align-items:center; justify-content:center; margin-bottom:24px; background:rgba(0,0,0,0.2);">
+        <span style="font-size:56px;">▣</span>
+      </div>
+      <p style="font-size:14px; opacity:0.9; margin-bottom:24px;">Align the merchant QR code inside the frame</p>
+      <button class="btn btn-white" style="max-width:260px;" onclick="simulateQrPay()">Simulate ₱85.00 Payment</button>
+    </div>
+  </div>
+
+  <!-- 8. History Screen -->
+  <div id="screen-history" class="screen">
+    <div class="app-header">
+      <button class="icon-btn" onclick="go('screen-home')">←</button>
+      <h2>Transaction History</h2>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="content-pad">
+      <div class="card" id="full-tx-list"></div>
+    </div>
+  </div>
+
+  <!-- 9. Notifications Screen -->
+  <div id="screen-notifications" class="screen">
+    <div class="app-header">
+      <button class="icon-btn" onclick="go('screen-home')">←</button>
+      <h2>Notifications</h2>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="content-pad">
+      <div class="card">
+        <div class="tx-title">Welcome to UNI WALLET!</div>
+        <div class="tx-sub" style="margin-top:4px;">Your campus wallet is active and ready for cashless payments.</div>
+      </div>
+      <div class="card">
+        <div class="tx-title">Canteen Lunch Promo</div>
+        <div class="tx-sub" style="margin-top:4px;">Get ₱10 off combo meals when paying via QR today.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Digital Student ID -->
+  <div id="screen-idcard" class="screen">
+    <div class="app-header">
+      <button class="icon-btn" onclick="go('screen-home')">←</button>
+      <h2>Digital Student ID</h2>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="content-pad">
+      <div class="id-card">
+        <div class="row-between" style="margin-bottom:18px;">
+          <span style="font-weight:800; letter-spacing:1px;">UNI WALLET ID</span>
+          <span>2026–2027</span>
+        </div>
+        <div style="display:flex; gap:14px; align-items:center;">
+          <div style="width:62px; height:62px; border-radius:14px; background:#fff; color:var(--maroon); display:flex; align-items:center; justify-content:center; font-size:32px;">👤</div>
+          <div>
+            <div style="font-size:18px; font-weight:800;">Kahlyl Reyes</div>
+            <div style="font-size:12px; opacity:0.85;">BS Information Technology</div>
+            <div style="font-size:13px; font-weight:700; margin-top:4px;">ID: A24-12345</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Profile Screen -->
+  <div id="screen-profile" class="screen">
+    <div class="app-header">
+      <button class="icon-btn" onclick="go('screen-home')">←</button>
+      <h2>Profile Account</h2>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="content-pad">
+      <div class="card" style="text-align:center; padding:22px;">
+        <div style="width:72px; height:72px; border-radius:50%; background:#fce7e9; color:var(--maroon); display:flex; align-items:center; justify-content:center; font-size:34px; margin:0 auto 10px;">👤</div>
+        <h3 style="font-size:18px;">Kahlyl Reyes</h3>
+        <p style="font-size:13px; color:var(--muted);">A24-12345 • BS Information Technology</p>
+      </div>
+      <div class="card">
+        <div class="tx-item" style="cursor:default;"><span class="tx-sub">Name</span><span class="tx-title">Kahlyl Reyes</span></div>
+        <div class="tx-item" style="cursor:default;"><span class="tx-sub">Student ID</span><span class="tx-title">A24-12345</span></div>
+        <div class="tx-item" style="cursor:default;"><span class="tx-sub">Contact</span><span class="tx-title">09123456789</span></div>
+        <div class="tx-item" style="cursor:pointer;" onclick="go('screen-idcard')"><span class="tx-title">View Digital ID Card</span><span>→</span></div>
+      </div>
+      <button class="btn btn-outline" onclick="go('screen-login')">Log Out</button>
+    </div>
+  </div>
+
+  <!-- Slide Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <div id="drawer" class="drawer">
+    <div class="drawer-head">
+      <div style="font-size:17px; font-weight:800;">Kahlyl Reyes</div>
+      <div style="font-size:12px; opacity:0.85;">ID: A24-12345</div>
+    </div>
+    <div class="drawer-item" onclick="toggleDrawer(false); go('screen-home')">🏠 Home Dashboard</div>
+    <div class="drawer-item" onclick="toggleDrawer(false); go('screen-cashin')">💰 Cash In / Top Up</div>
+    <div class="drawer-item" onclick="toggleDrawer(false); go('screen-canteen')">🍽️ Campus Canteen</div>
+    <div class="drawer-item" onclick="toggleDrawer(false); go('screen-qr')">📷 Scan QR</div>
+    <div class="drawer-item" onclick="toggleDrawer(false); go('screen-history')">🧾 Transaction History</div>
+    <div class="drawer-item" onclick="toggleDrawer(false); go('screen-idcard')">🪪 Digital Student ID</div>
+    <div class="drawer-item" onclick="toggleDrawer(false); go('screen-login')">🚪 Log Out</div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>
+  let state = {
+    balance: 1250.00,
+    hideBalance: false,
+    otp: '',
+    cart: [],
+    transactions: [
+      { id: 'TXN-1002', title: 'Campus Canteen Lunch', date: 'Today, 12:15 PM', amount: -120.00 },
+      { id: 'TXN-1001', title: 'Cash In (Cashier)', date: 'Yesterday, 9:30 AM', amount: 1000.00 }
+    ]
+  };
+
+  const menuItems = [
+    { id: 1, name: 'Shawarma Rice Meal', price: 95 },
+    { id: 2, name: 'Chicken Adobo Combo', price: 110 },
+    { id: 3, name: 'Iced Caramel Latte', price: 65 },
+    { id: 4, name: 'Fresh Mango Shake', price: 55 }
+  ];
+
+  function go(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    renderAll();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function toggleDrawer(open) {
+    document.getElementById('drawer').classList.toggle('open', open);
+    document.getElementById('drawer-backdrop').classList.toggle('open', open);
+  }
+
+  function toggleBalance() {
+    state.hideBalance = !state.hideBalance;
+    renderBalance();
+  }
+
+  function fmt(n) {
+    return '₱' + Math.abs(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderBalance() {
+    const el = document.getElementById('balance-display');
+    el.textContent = state.hideBalance ? '₱••••••' : fmt(state.balance);
+  }
+
+  function renderTxList(containerId, limit) {
+    const el = document.getElementById(containerId);
+    const items = limit ? state.transactions.slice(0, limit) : state.transactions;
+    el.innerHTML = items.map(tx => `
+      <div class="tx-item" onclick="showToast('${tx.id}: ${tx.title} (${tx.amount > 0 ? '+' : '-'}${fmt(tx.amount)})')">
+        <div>
+          <div class="tx-title">${tx.title}</div>
+          <div class="tx-sub">${tx.date}</div>
+        </div>
+        <div class="tx-amt ${tx.amount >= 0 ? 'pos' : 'neg'}">${tx.amount >= 0 ? '+' : '-'}${fmt(tx.amount)}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderCanteen() {
+    const el = document.getElementById('canteen-menu');
+    el.innerHTML = menuItems.map(item => `
+      <div class="card row-between">
+        <div>
+          <div class="tx-title">${item.name}</div>
+          <div class="tx-sub">${fmt(item.price)}</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addToCart(${item.id})">+ Add</button>
+      </div>
+    `).join('');
+    const total = state.cart.reduce((s, i) => s + i.price, 0);
+    document.getElementById('cart-badge').textContent = `Cart (${state.cart.length})`;
+    document.getElementById('cart-total').textContent = fmt(total);
+  }
+
+  function addToCart(id) {
+    const item = menuItems.find(m => m.id === id);
+    state.cart.push(item);
+    renderCanteen();
+    showToast(`Added ${item.name}`);
+  }
+
+  function checkoutCanteen() {
+    if (state.cart.length === 0) return showToast('Cart is empty');
+    const total = state.cart.reduce((s, i) => s + i.price, 0);
+    if (total > state.balance) return showToast('Insufficient balance');
+    state.balance -= total;
+    state.transactions.unshift({
+      id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
+      title: `Canteen (${state.cart.length} item${state.cart.length > 1 ? 's' : ''})`,
+      date: 'Just now',
+      amount: -total
+    });
+    state.cart = [];
+    showToast('Payment successful!');
+    go('screen-home');
+  }
+
+  function setCashIn(val) {
+    document.getElementById('cashin-amount').value = val;
+  }
+
+  function processCashIn() {
+    const amt = parseFloat(document.getElementById('cashin-amount').value);
+    const method = document.getElementById('cashin-method').value;
+    if (!amt || amt <= 0) return showToast('Enter a valid amount');
+    state.balance += amt;
+    state.transactions.unshift({
+      id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
+      title: `Cash In (${method})`,
+      date: 'Just now',
+      amount: amt
+    });
+    showToast(`Added ${fmt(amt)}!`);
+    go('screen-home');
+  }
+
+  function simulateQrPay() {
+    const amt = 85;
+    if (state.balance < amt) return showToast('Insufficient balance');
+    state.balance -= amt;
+    state.transactions.unshift({
+      id: 'TXN-' + Math.floor(1000 + Math.random() * 9000),
+      title: 'QR Merchant Payment',
+      date: 'Just now',
+      amount: -amt
+    });
+    showToast('Paid ₱85.00 via QR!');
+    go('screen-home');
+  }
+
+  function renderOtp() {
+    const boxes = document.querySelectorAll('.otp-box');
+    boxes.forEach((b, i) => b.textContent = state.otp[i] ? '•' : '');
+  }
+
+  function pressOtp(d) {
+    if (state.otp.length < 4) {
+      state.otp += d;
+      renderOtp();
+      if (state.otp.length === 4) {
+        setTimeout(() => {
+          state.otp = '';
+          renderOtp();
+          go('screen-home');
+        }, 250);
+      }
+    }
+  }
+
+  function backOtp() { state.otp = state.otp.slice(0, -1); renderOtp(); }
+  function clearOtp() { state.otp = ''; renderOtp(); }
+
+  function renderAll() {
+    renderBalance();
+    renderTxList('home-tx-list', 3);
+    renderTxList('full-tx-list');
+    renderCanteen();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
